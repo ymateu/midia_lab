@@ -1,0 +1,20 @@
+import { createClient } from '@supabase/supabase-js'
+
+const url = import.meta.env.VITE_SUPABASE_URL
+const key = import.meta.env.VITE_SUPABASE_ANON_KEY
+
+export const configurado = Boolean(url && key)
+export const DOMINIO = 'nave.org.br'
+
+export const emailValido = (email) =>
+  typeof email === 'string' && email.toLowerCase().endsWith('@' + DOMINIO)
+
+// PKCE devolve o código no query string, o que combina com o HashRouter (#/rotas)
+export const supabase = createClient(url || 'http://localhost', key || 'sem-chave', {
+  auth: {
+    flowType: 'pkce',
+    persistSession: true,
+    autoRefreshToken: true,
+    detectSessionInUrl: true,
+  },
+})
