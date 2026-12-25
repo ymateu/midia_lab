@@ -105,7 +105,7 @@ export default function Admin() {
           <h1>Administração</h1>
           <p className="ajuda">
             {aba === 'pendentes'
-              ? 'Arraste a linha para a direita para aceitar e para a esquerda para recusar. Os botões também funcionam.'
+              ? 'Arraste a linha para a direita para aceitar e para a esquerda para recusar.'
               : 'Reservas aprovadas a partir de hoje.'}
           </p>
         </div>
