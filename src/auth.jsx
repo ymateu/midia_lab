@@ -11,7 +11,7 @@ function erroDoLink() {
   if (!codigo && !p.get('error')) return null
   window.history.replaceState(null, '', window.location.pathname + window.location.search + '#/')
   if (codigo === 'otp_expired') {
-    return 'Esse link venceu ou já foi usado. Peça um novo link para entrar.'
+    return 'Esse link venceu ou já foi usado. Peça um novo link.'
   }
   return 'Não foi possível entrar com esse link. Peça um novo link.'
 }
@@ -20,6 +20,7 @@ export function AuthProvider({ children }) {
   const [sessao, setSessao] = useState(undefined) // undefined = carregando
   const [admin, setAdmin] = useState(null) // null = verificando
   const [erro, setErro] = useState(null)
+  const [recuperando, setRecuperando] = useState(false) // abriu o link de "esqueci a senha"
 
   useEffect(() => {
     const doLink = erroDoLink()
@@ -40,7 +41,9 @@ export function AuthProvider({ children }) {
     }
 
     supabase.auth.getSession().then(({ data }) => aplicar(data.session))
-    const { data } = supabase.auth.onAuthStateChange((_evento, s) => {
+    const { data } = supabase.auth.onAuthStateChange((evento, s) => {
+      if (evento === 'PASSWORD_RECOVERY') setRecuperando(true)
+      if (evento === 'SIGNED_OUT') setRecuperando(false)
       // adiado para não chamar o Supabase de dentro do próprio callback
       setTimeout(() => aplicar(s), 0)
     })
@@ -75,9 +78,13 @@ export function AuthProvider({ children }) {
       erro,
       setErro,
       sair,
+      recuperando,
+      setRecuperando,
+      // quem entrou pelo link ainda precisa criar a senha
+      precisaSenha: Boolean(usuario) && (recuperando || !usuario.user_metadata?.senha_definida),
       carregando: sessao === undefined,
     }
-  }, [sessao, admin, erro, sair])
+  }, [sessao, admin, erro, sair, recuperando])
 
   return <Ctx.Provider value={valor}>{children}</Ctx.Provider>
 }

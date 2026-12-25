@@ -4,7 +4,7 @@ Site para estudantes pedirem reserva do **Mídia 1** ou do **Mídia 2**, com pai
 
 - React + Vite no front-end
 - Supabase (Postgres + Auth) no back-end
-- Login por **link enviado ao e-mail**, só para contas **@nave.org.br** (sem Google)
+- Primeiro acesso por **link enviado ao e-mail**, depois a pessoa cria uma **senha**; nas próximas vezes entra só com e-mail e senha. Somente contas **@nave.org.br** (sem Google)
 
 ## O que o site faz
 
@@ -26,19 +26,29 @@ Site para estudantes pedirem reserva do **Mídia 1** ou do **Mídia 2**, com pai
 1. Em [supabase.com](https://supabase.com), crie um projeto.
 2. Abra **SQL Editor > New query**, cole o conteúdo de `supabase/schema.sql` e clique em **Run**.
 
-### 2. Configurar o login por link de e-mail
-1. Em **Authentication > Sign In / Providers**, confira que **Email** está ativado e que **Confirm email** está ligado.
+### 2. Configurar o login (link no primeiro acesso, depois senha)
+1. Em **Authentication > Sign In / Providers**, confira que **Email** está ativado, com **Confirm email** ligado. Deixe a opção de senha ativada.
 2. Em **Authentication > URL Configuration**:
    - **Site URL**: o endereço do site publicado (ou `http://localhost:5173` para testar).
-   - **Redirect URLs**: adicione `http://localhost:5173/**` e o endereço do site publicado com `/**` no final. Sem isso o link do e-mail não volta para o site.
-3. Em **Authentication > Email Templates**, os modelos **Confirm signup** (primeiro acesso) e **Magic Link** (próximos acessos) podem ficar com o texto padrão, desde que tenham o botão ou link `{{ .ConfirmationURL }}`. Se quiser, traduza:
+   - **Redirect URLs**: adicione `http://localhost:5173/**` e o endereço do site publicado com `/**` no final. Sem isso os links dos e-mails não voltam para o site.
+3. Em **Authentication > Email Templates**, três modelos são usados e todos precisam ter o link `{{ .ConfirmationURL }}` (o texto padrão já tem):
+   - **Confirm signup**: primeiro acesso.
+   - **Magic Link**: quando alguém usa "Primeiro acesso" de novo com uma conta que já existe.
+   - **Reset Password**: "Esqueci minha senha".
+   Se quiser traduzir, use por exemplo:
    ```html
-   <h2>Entrar no Mídia Reservas</h2>
-   <p>Clique para confirmar seu acesso:</p>
-   <p><a href="{{ .ConfirmationURL }}">Confirmar e entrar</a></p>
+   <h2>Mídia Reservas</h2>
+   <p>Clique para continuar:</p>
+   <p><a href="{{ .ConfirmationURL }}">Confirmar e continuar</a></p>
    <p>Se você não pediu este e-mail, ignore.</p>
    ```
-4. Em **Project Settings > Authentication > SMTP Settings**, ative um **SMTP próprio**. O envio padrão do Supabase é muito limitado e, em projetos novos, só entrega para membros da sua equipe. Opções: Resend, Brevo, ou o SMTP do Google Workspace da escola.
+4. Em **Authentication > Policies** (ou Password settings), defina o tamanho mínimo da senha (o site já exige 8).
+5. Em **Project Settings > Authentication > SMTP Settings**, ative um **SMTP próprio**. O envio padrão do Supabase é muito limitado e, em projetos novos, só entrega para membros da sua equipe. Opções: Resend, Brevo, ou o SMTP do Google Workspace da escola.
+
+Como funciona para o estudante:
+1. **Primeiro acesso**: digita nome e e-mail, recebe o link, clica e cria a senha.
+2. **Próximas vezes**: e-mail e senha, sem e-mail.
+3. **Esqueci a senha**: recebe um link e cria outra.
 
 O link vale por 1 hora e funciona uma única vez. Alguns verificadores de e-mail abrem o link antes da pessoa e o "gastam": se isso acontecer, o site mostra "link venceu ou já foi usado" e basta pedir outro.
 
@@ -89,7 +99,7 @@ Regras:
 ## Como a restrição ao @nave.org.br funciona
 
 1. **Site**: o formulário só aceita e-mails que terminam em `@nave.org.br` e, se uma sessão de outro domínio aparecer, faz logout na hora.
-2. **Prova de posse**: o link só chega a quem tem acesso à caixa de entrada daquele e-mail.
+2. **Prova de posse**: o link do primeiro acesso só chega a quem tem acesso à caixa de entrada daquele e-mail.
 3. **Banco, no cadastro**: um gatilho em `auth.users` recusa a criação de qualquer conta fora de `@nave.org.br`, mesmo que alguém chame a API direto.
 4. **Banco, em cada leitura e escrita**: as regras de segurança (RLS) conferem o e-mail do token.
 
@@ -109,7 +119,8 @@ As camadas 3 e 4 são a garantia de segurança. As outras são conforto de uso.
 ```
 supabase/schema.sql          tabelas, regras de segurança, funções
 src/auth.jsx                 sessão e verificação de admin
-src/components/Login.jsx     login por link de e-mail
+src/components/Login.jsx     entrar, primeiro acesso e esqueci a senha
+src/components/DefinirSenha.jsx  tela de criar/trocar senha
 src/lib/                     cliente Supabase, horários, datas
 src/components/Home.jsx      calendário + painel do dia + minhas reservas
 src/components/ReservaForm.jsx   formulário estilo Google Forms

@@ -315,3 +315,5 @@ code { background: #ece8dc; padding: 1px 6px; border-radius: 6px; font-size: 0.9
   * { transition: none !important; }
 }
 .nota-link { font-size: 0.88rem; }
+.login-cartao .abas { align-self: stretch; }
+.login-cartao .abas button { flex: 1; }

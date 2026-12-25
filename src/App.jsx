@@ -3,6 +3,7 @@ import { useAuth } from './auth.jsx'
 import { configurado } from './lib/supabase.js'
 import Header from './components/Header.jsx'
 import Login from './components/Login.jsx'
+import DefinirSenha from './components/DefinirSenha.jsx'
 import Home from './components/Home.jsx'
 import ReservaForm from './components/ReservaForm.jsx'
 import Admin from './components/Admin.jsx'
@@ -23,11 +24,12 @@ function SemConfig() {
 }
 
 export default function App() {
-  const { sessao, carregando } = useAuth()
+  const { sessao, carregando, precisaSenha } = useAuth()
 
   if (!configurado) return <SemConfig />
   if (carregando) return <div className="tela-centro">Carregando…</div>
   if (!sessao) return <Login />
+  if (precisaSenha) return <DefinirSenha />
 
   return (
     <>
