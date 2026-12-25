@@ -4,7 +4,7 @@ Site para estudantes pedirem reserva do **Mídia 1** ou do **Mídia 2**, com pai
 
 - React + Vite no front-end
 - Supabase (Postgres + Auth) no back-end
-- Login só com Google e só com contas **@nave.org.br**
+- Login por **código enviado ao e-mail**, só para contas **@nave.org.br** (sem Google)
 
 ## O que o site faz
 
@@ -26,18 +26,20 @@ Site para estudantes pedirem reserva do **Mídia 1** ou do **Mídia 2**, com pai
 1. Em [supabase.com](https://supabase.com), crie um projeto.
 2. Abra **SQL Editor > New query**, cole o conteúdo de `supabase/schema.sql` e clique em **Run**.
 
-### 2. Criar o login com Google
-1. Acesse o [Google Cloud Console](https://console.cloud.google.com/) e crie um projeto.
-2. **APIs e serviços > Tela de consentimento OAuth**. Se a escola usa Google Workspace, escolha o tipo **Interno**: assim o próprio Google só deixa entrar quem é da organização.
-3. **Credenciais > Criar credenciais > ID do cliente OAuth > Aplicativo da Web**.
-4. Em **URIs de redirecionamento autorizados**, coloque:
-   `https://SEU-PROJETO.supabase.co/auth/v1/callback`
-   (o endereço exato aparece em Supabase > Authentication > Providers > Google).
-5. Copie o **Client ID** e o **Client secret**.
-6. No Supabase, vá em **Authentication > Providers > Google**, ative, cole os dois valores e salve.
-7. Em **Authentication > URL Configuration**:
-   - **Site URL**: o endereço do site publicado.
-   - **Redirect URLs**: adicione `http://localhost:5173/` (para testar) e o endereço do site publicado, sempre com a barra no final.
+### 2. Configurar o login por código de e-mail
+1. Em **Authentication > Sign In / Providers**, confira que **Email** está ativado. Pode deixar **Confirm email** ligado.
+2. Em **Authentication > Email Templates**, abra **Magic Link** e troque o corpo por algo que mostre o código, por exemplo:
+   ```html
+   <h2>Seu código de acesso</h2>
+   <p>Digite este código no site Mídia Reservas:</p>
+   <p style="font-size:28px;letter-spacing:6px"><strong>{{ .Token }}</strong></p>
+   ```
+   Faça o mesmo no modelo **Confirm signup**, porque o primeiro acesso de cada pessoa usa esse modelo.
+3. Em **Project Settings > Authentication > SMTP Settings**, ative um **SMTP próprio**. O envio padrão do Supabase é muito limitado e, em projetos novos, só entrega para membros da sua equipe. Opções: Resend, Brevo, ou o SMTP do Google Workspace da escola.
+4. Em **Authentication > URL Configuration**, preencha **Site URL** com o endereço do site (ou `http://localhost:5173` para testar).
+5. Em **Authentication > Rate Limits**, ajuste se precisar: o padrão permite poucos e-mails por hora.
+
+O código tem 6 dígitos por padrão e vale por 1 hora. O site aceita de 6 a 10 dígitos, então não precisa mexer se você mudar isso.
 
 ### 3. Rodar no computador
 ```bash
@@ -51,7 +53,7 @@ Abra o endereço que o terminal mostrar (normalmente http://localhost:5173).
 ```bash
 npm run build
 ```
-Envie a pasta `dist` para qualquer hospedagem estática (Vercel, Netlify, Cloudflare Pages, GitHub Pages). Nas hospedagens que fazem o build por você, cadastre as variáveis `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`. Depois, lembre de colocar o endereço final em **Redirect URLs** (passo 2.7).
+Envie a pasta `dist` para qualquer hospedagem estática (Vercel, Netlify, Cloudflare Pages, GitHub Pages). Nas hospedagens que fazem o build por você, cadastre as variáveis `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`. Depois, atualize o **Site URL** (passo 2.4).
 
 ## Como cadastrar administradores
 
@@ -85,14 +87,12 @@ Regras:
 
 ## Como a restrição ao @nave.org.br funciona
 
-Há quatro camadas, da mais fraca para a mais forte:
+1. **Site**: o formulário só aceita e-mails que terminam em `@nave.org.br` e, se uma sessão de outro domínio aparecer, faz logout na hora.
+2. **Prova de posse**: o código só chega a quem tem acesso à caixa de entrada daquele e-mail.
+3. **Banco, no cadastro**: um gatilho em `auth.users` recusa a criação de qualquer conta fora de `@nave.org.br`, mesmo que alguém chame a API direto.
+4. **Banco, em cada leitura e escrita**: as regras de segurança (RLS) conferem o e-mail do token.
 
-1. **Google**: o site pede `hd=nave.org.br`, então o Google mostra só contas da escola (e a tela de consentimento "Interna" bloqueia o resto).
-2. **Site**: se alguém chegar com outro e-mail, o site faz logout na hora.
-3. **Banco, no cadastro**: um gatilho em `auth.users` recusa a criação de qualquer conta que não termine em `@nave.org.br`.
-4. **Banco, em cada leitura e escrita**: as regras de segurança (RLS) conferem o e-mail do token. Mesmo que alguém use a chave pública do projeto direto, não lê nem grava nada.
-
-As camadas 1 e 2 são conforto de uso. As 3 e 4 é que garantem a segurança.
+As camadas 3 e 4 são a garantia de segurança. As outras são conforto de uso.
 
 ## Ajustes comuns
 
@@ -107,7 +107,8 @@ As camadas 1 e 2 são conforto de uso. As 3 e 4 é que garantem a segurança.
 
 ```
 supabase/schema.sql          tabelas, regras de segurança, funções
-src/auth.jsx                 login Google, sessão, verificação de admin
+src/auth.jsx                 sessão e verificação de admin
+src/components/Login.jsx     login por código de e-mail
 src/lib/                     cliente Supabase, horários, datas
 src/components/Home.jsx      calendário + painel do dia + minhas reservas
 src/components/ReservaForm.jsx   formulário estilo Google Forms

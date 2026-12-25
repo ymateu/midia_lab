@@ -9,12 +9,12 @@ export const DOMINIO = 'nave.org.br'
 export const emailValido = (email) =>
   typeof email === 'string' && email.toLowerCase().endsWith('@' + DOMINIO)
 
-// PKCE devolve o código no query string, o que combina com o HashRouter (#/rotas)
+// Login por código: não há redirecionamento, então a sessão nunca vem pela URL
 export const supabase = createClient(url || 'http://localhost', key || 'sem-chave', {
   auth: {
-    flowType: 'pkce',
+    flowType: 'implicit',
     persistSession: true,
     autoRefreshToken: true,
-    detectSessionInUrl: true,
+    detectSessionInUrl: false,
   },
 })

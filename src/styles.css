@@ -112,12 +112,18 @@ code { background: #ece8dc; padding: 1px 6px; border-radius: 6px; font-size: 0.9
 .login-texto p { font-size: 1.2rem; color: var(--tinta-2); }
 .login-cartao { display: flex; flex-direction: column; gap: 14px; padding: 28px; }
 .login-cartao p { color: var(--tinta-2); }
-.btn-google {
-  display: inline-flex; align-items: center; justify-content: center; gap: 12px;
-  background: #fff; border: 1px solid #d6d3c8; border-radius: 999px; padding: 12px 20px;
-  font-weight: 700; font-size: 1rem;
+.login-form { display: flex; flex-direction: column; gap: 10px; }
+.login-form p { color: var(--tinta-2); }
+.login-form label { font-weight: 600; font-size: 0.92rem; margin-top: 4px; }
+.login-form input {
+  width: 100%; border: 1px solid #d6d3c8; background: #fff; border-radius: 12px; padding: 12px 14px; font-size: 1rem;
 }
-.btn-google:hover { background: #f7f5ee; }
+.login-form input:focus { outline: none; border-color: var(--verde); box-shadow: 0 0 0 3px rgba(31, 138, 59, 0.2); }
+.login-form .btn { margin-top: 8px; }
+.login-form .campo-codigo { font-size: 1.6rem; letter-spacing: 0.35em; text-align: center; font-variant-numeric: tabular-nums; }
+.login-links { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.link { border: 0; background: none; padding: 4px 0; color: var(--verde); font-weight: 700; text-decoration: underline; }
+.link:disabled { color: var(--tinta-2); text-decoration: none; cursor: default; }
 .nota { color: var(--tinta-2); text-align: center; }
 .aviso-config { max-width: 560px; display: flex; flex-direction: column; gap: 12px; }
 

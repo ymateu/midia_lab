@@ -14,14 +14,14 @@ returns trigger
 language plpgsql
 security definer
 set search_path = public
-as $$
+as $fn$
 begin
   if lower(coalesce(new.email, '')) not like '%@nave.org.br' then
     raise exception 'Somente contas @nave.org.br podem entrar.';
   end if;
   return new;
 end;
-$$;
+$fn$;
 
 drop trigger if exists bloquear_email_externo on auth.users;
 create trigger bloquear_email_externo
@@ -33,9 +33,9 @@ create or replace function public.email_institucional()
 returns boolean
 language sql
 stable
-as $$
+as $fn$
   select lower(coalesce(auth.jwt() ->> 'email', '')) like '%@nave.org.br';
-$$;
+$fn$;
 
 -- ---------------------------------------------------------------------
 -- 2) Administradores
@@ -55,12 +55,12 @@ language sql
 stable
 security definer
 set search_path = public
-as $$
+as $fn$
   select exists (
     select 1 from public.admins a
     where a.email = lower(coalesce(auth.jwt() ->> 'email', ''))
   );
-$$;
+$fn$;
 
 revoke execute on function public.is_admin() from public, anon;
 grant execute on function public.is_admin() to authenticated;
@@ -107,7 +107,7 @@ create index if not exists reservas_user_idx on public.reservas (user_id);
 create or replace function public.reservas_decisao()
 returns trigger
 language plpgsql
-as $$
+as $fn$
 begin
   if new.status is distinct from old.status then
     new.decidido_em  := now();
@@ -115,7 +115,7 @@ begin
   end if;
   return new;
 end;
-$$;
+$fn$;
 
 drop trigger if exists reservas_decisao on public.reservas;
 create trigger reservas_decisao
@@ -161,13 +161,13 @@ language sql
 stable
 security definer
 set search_path = public
-as $$
+as $fn$
   select r.data, r.slot_inicio, r.slot_fim, r.espaco, r.status
   from public.reservas r
   where public.email_institucional()
     and r.data between p_inicio and p_fim
     and r.status in ('pendente', 'aprovada');
-$$;
+$fn$;
 
 revoke execute on function public.ocupacao(date, date) from public, anon;
 grant execute on function public.ocupacao(date, date) to authenticated;
