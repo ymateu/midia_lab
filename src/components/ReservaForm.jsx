@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
 import { bloqueado, daIso, hoje, iso, proximoDiaUtil, textoDia } from '../lib/datas.js'
-import { faixa, quantidadeBlocos, slots } from '../lib/slots.js'
+import { faixa, quantidadeBlocos, slots, textoIntervalos } from '../lib/slots.js'
 
 const MATERIAS = [
   'Português',
@@ -256,6 +256,7 @@ export default function ReservaForm() {
           })}
         </div>
         {!espaco && <p className="ajuda">Escolha o espaço para ver os horários livres.</p>}
+        <p className="ajuda">Intervalos, sem reserva: {textoIntervalos}.</p>
         {sel && (
           <p className="resumo-horario">
             Selecionado: {faixa(sel.a, sel.b)} ({quantidadeBlocos(sel.a, sel.b)}{' '}
