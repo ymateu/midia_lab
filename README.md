@@ -111,7 +111,6 @@ As camadas 3 e 4 são a garantia de segurança. As outras são conforto de uso.
 |---|---|
 | Grade de horários e intervalos | lista `BLOCOS` em `src/lib/slots.js` e o `check (... between 0 and 11)` em `schema.sql` |
 | Limites das cores do calendário (30% / 70%) | função `nivel` em `src/lib/datas.js` |
-| Lista de matérias | `MATERIAS` em `src/components/ReservaForm.jsx` |
 | Cores e fontes | variáveis no topo de `src/styles.css` |
 
 ## Estrutura

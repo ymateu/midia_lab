@@ -4,19 +4,6 @@ import { supabase } from '../lib/supabase.js'
 import { bloqueado, daIso, hoje, iso, proximoDiaUtil, textoDia } from '../lib/datas.js'
 import { faixa, quantidadeBlocos, slots } from '../lib/slots.js'
 
-const MATERIAS = [
-  'Português',
-  'Matemática',
-  'Técnico',
-  'Ciências da Natureza',
-  'Ciências Humanas',
-  'Inglês',
-  'Artes',
-  'Educação Física',
-  'Projeto de vida',
-  'Outra',
-]
-
 export default function ReservaForm() {
   const [params] = useSearchParams()
   const limiteMax = iso(new Date(hoje().getFullYear(), hoje().getMonth() + 2, 0))
@@ -33,7 +20,6 @@ export default function ReservaForm() {
   const [data, setData] = useState(dataInicial)
   const [sel, setSel] = useState(null) // { a, b } (índices de slot)
   const [materia, setMateria] = useState('')
-  const [outraMateria, setOutraMateria] = useState('')
   const [professor, setProfessor] = useState('')
   const [obs, setObs] = useState('')
 
@@ -107,7 +93,7 @@ export default function ReservaForm() {
     if (!dataValida) return setErro('Escolha um dia útil dentro do mês atual ou do próximo.')
     if (!espaco) return setErro('Escolha o espaço (Mídia 1 ou Mídia 2).')
     if (!sel) return setErro('Escolha o horário.')
-    const nomeMateria = materia === 'Outra' ? outraMateria.trim() : materia
+    const nomeMateria = materia.trim()
     if (!nomeMateria) return setErro('Informe a matéria.')
 
     setEnviando(true)
@@ -270,28 +256,15 @@ export default function ReservaForm() {
         <label htmlFor="materia" className="pergunta">
           Matéria <b>*</b>
         </label>
-        <select id="materia" required value={materia} onChange={(e) => setMateria(e.target.value)}>
-          <option value="" disabled>
-            Escolher
-          </option>
-          {MATERIAS.map((m) => (
-            <option key={m} value={m}>
-              {m}
-            </option>
-          ))}
-        </select>
-        {materia === 'Outra' && (
-          <input
-            id="outra-materia"
-            type="text"
-            required
-            maxLength={80}
-            value={outraMateria}
-            onChange={(e) => setOutraMateria(e.target.value)}
-            placeholder="Qual matéria?"
-            aria-label="Qual matéria?"
-          />
-        )}
+        <input
+          id="materia"
+          type="text"
+          required
+          maxLength={80}
+          value={materia}
+          onChange={(e) => setMateria(e.target.value)}
+          placeholder="Ex.: Português, Matemática, Técnico de Informática"
+        />
       </div>
 
       <div className="forms-cartao">
