@@ -5,7 +5,10 @@ import { dataCurta, diaSemanaCurto, hoje, iso } from '../lib/datas.js'
 import { faixa } from '../lib/slots.js'
 import SwipeRow from './SwipeRow.jsx'
 
-function Detalhes({ r }) {
+const quando = (iso) =>
+  iso ? new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : ''
+
+function Detalhes({ r, decisao }) {
   return (
     <>
       <div className="c-data">
@@ -26,6 +29,12 @@ function Detalhes({ r }) {
         </span>
         <span>Quem: {r.pessoas}</span>
         {r.observacoes && <span className="obs">Obs.: {r.observacoes}</span>}
+        {decisao && r.decidido_em && (
+          <span className="decisao">
+            Recusada em {quando(r.decidido_em)}
+            {r.decidido_por ? ` por ${r.decidido_por}` : ''}
+          </span>
+        )}
       </div>
     </>
   )
@@ -36,10 +45,11 @@ export default function Admin() {
   const [aba, setAba] = useState('pendentes')
   const [pendentes, setPendentes] = useState(null)
   const [aprovadas, setAprovadas] = useState(null)
+  const [recusadas, setRecusadas] = useState(null)
   const [aviso, setAviso] = useState(null)
 
   const carregar = useCallback(async () => {
-    const [p, a] = await Promise.all([
+    const [p, a, rec] = await Promise.all([
       supabase
         .from('reservas')
         .select('*')
@@ -53,12 +63,19 @@ export default function Admin() {
         .gte('data', iso(hoje()))
         .order('data')
         .order('slot_inicio'),
+      supabase
+        .from('reservas')
+        .select('*')
+        .eq('status', 'recusada')
+        .order('decidido_em', { ascending: false, nullsFirst: false })
+        .limit(100),
     ])
-    if (p.error || a.error) {
+    if (p.error || a.error || rec.error) {
       setAviso({ tipo: 'erro', texto: 'Não foi possível carregar as reservas.' })
     }
     setPendentes(p.data || [])
     setAprovadas(a.data || [])
+    setRecusadas(rec.data || [])
   }, [])
 
   useEffect(() => {
@@ -69,6 +86,7 @@ export default function Admin() {
     // some da lista na hora; se der erro, recarrega
     setPendentes((l) => (l ? l.filter((x) => x.id !== r.id) : l))
     setAprovadas((l) => (l ? l.filter((x) => x.id !== r.id) : l))
+    setRecusadas((l) => (l ? l.filter((x) => x.id !== r.id) : l))
 
     const { error } = await supabase
       .from('reservas')
@@ -77,7 +95,13 @@ export default function Admin() {
       .eq('status', de)
 
     if (error) {
-      setAviso({ tipo: 'erro', texto: `Não foi possível salvar. ${error.message}` })
+      setAviso({
+        tipo: 'erro',
+        texto:
+          error.code === '23P01'
+            ? 'Não dá para aprovar: esse horário já foi ocupado por outro pedido.'
+            : `Não foi possível salvar. ${error.message}`,
+      })
     } else {
       const verbo = status === 'aprovada' ? 'aprovada' : 'recusada'
       setAviso({
@@ -106,7 +130,9 @@ export default function Admin() {
           <p className="ajuda">
             {aba === 'pendentes'
               ? 'Arraste a linha para a direita para aceitar e para a esquerda para recusar.'
-              : 'Reservas aprovadas a partir de hoje.'}
+              : aba === 'aprovadas'
+              ? 'Reservas aprovadas a partir de hoje.'
+              : 'Pedidos recusados ou cancelados, do mais recente para o mais antigo. Dá para reaprovar se o horário ainda estiver livre.'}
           </p>
         </div>
         <div className="abas" role="tablist">
@@ -127,6 +153,15 @@ export default function Admin() {
             onClick={() => setAba('aprovadas')}
           >
             Aprovadas
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={aba === 'recusadas'}
+            className={aba === 'recusadas' ? 'ativa' : ''}
+            onClick={() => setAba('recusadas')}
+          >
+            Recusadas{recusadas ? ` (${recusadas.length})` : ''}
           </button>
         </div>
       </div>
@@ -204,6 +239,41 @@ export default function Admin() {
                       onClick={() => decidir(r, 'recusada', 'aprovada')}
                     >
                       Cancelar reserva
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      )}
+
+      {aba === 'recusadas' && (
+        <div className="tabela" role="table" aria-label="Pedidos recusados">
+          <div className="linha linha-cab" role="row">
+            <span>Dia</span>
+            <span>Horário</span>
+            <span>Espaço</span>
+            <span>Solicitante</span>
+            <span>Detalhes</span>
+            <span>Ações</span>
+          </div>
+          {recusadas === null ? (
+            <p className="vazio">Carregando…</p>
+          ) : recusadas.length === 0 ? (
+            <p className="vazio">Nenhum pedido recusado.</p>
+          ) : (
+            recusadas.map((r) => (
+              <div className="swipe" key={r.id}>
+                <div className="linha" role="row">
+                  <Detalhes r={r} decisao />
+                  <div className="c-acoes">
+                    <button
+                      type="button"
+                      className="btn btn-aceitar"
+                      onClick={() => decidir(r, 'aprovada', 'recusada')}
+                    >
+                      Reaprovar
                     </button>
                   </div>
                 </div>

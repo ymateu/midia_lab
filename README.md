@@ -18,7 +18,7 @@ Site para estudantes pedirem reserva do **Mídia 1** ou do **Mídia 2**, com pai
 **Administração**
 - Tabela de pedidos pendentes. Arraste a linha para a **direita** para aceitar e para a **esquerda** para recusar (os botões também funcionam).
 - Aba "Aprovadas", para cancelar uma reserva já aprovada.
-- Recusar ou cancelar libera o horário de novo.
+- Recusar ou cancelar libera o horário de novo. A aba "Recusadas" lista esses pedidos e permite reaprovar, se o horário ainda estiver livre.
 
 ## Passo a passo para colocar no ar
 
