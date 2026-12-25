@@ -77,7 +77,7 @@ export default function Home() {
             <dd>Segunda a sexta</dd>
           </div>
           <div>
-            <dt>Cada horário</dt>
+            <dt>Aulas</dt>
             <dd>50 minutos</dd>
           </div>
         </dl>

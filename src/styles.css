@@ -247,6 +247,10 @@ code { background: #ece8dc; padding: 1px 6px; border-radius: 6px; font-size: 0.9
 .chip.ativo small { color: rgba(255,255,255,.8); }
 .chip:disabled { cursor: not-allowed; opacity: 0.55; }
 .chip.tomado { background: #efede5; text-decoration: line-through; }
+.chip.intervalo { border-style: dashed; background: #faf7ec; }
+.chip.intervalo.ativo { background: var(--verde-escuro); border-style: solid; }
+.chip em { font-style: normal; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--tinta-2); }
+.chip.ativo em { color: rgba(255,255,255,.85); }
 .resumo-horario { font-weight: 700; color: var(--verde); }
 .erro-campo { color: #c0392b; font-size: 0.88rem; }
 .forms-acoes { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
 import { bloqueado, daIso, hoje, iso, proximoDiaUtil, textoDia } from '../lib/datas.js'
-import { faixa, quantidadeBlocos, slots, textoIntervalos } from '../lib/slots.js'
+import { faixa, quantidadeBlocos, slots } from '../lib/slots.js'
 
 const MATERIAS = [
   'Português',
@@ -244,19 +244,20 @@ export default function ReservaForm() {
               <button
                 key={s.i}
                 type="button"
-                className={`chip ${ativo ? 'ativo' : ''} ${tomado ? 'tomado' : ''}`}
+                className={`chip ${ativo ? 'ativo' : ''} ${tomado ? 'tomado' : ''} ${s.rotulo ? 'intervalo' : ''}`}
                 disabled={!espaco || !dataValida || tomado}
                 aria-pressed={Boolean(ativo)}
                 onClick={() => clicarHorario(s.i)}
               >
                 {s.inicio}
                 <small>até {s.fim}</small>
+                {s.rotulo && <em>{s.rotulo}</em>}
               </button>
             )
           })}
         </div>
         {!espaco && <p className="ajuda">Escolha o espaço para ver os horários livres.</p>}
-        <p className="ajuda">Intervalos, sem reserva: {textoIntervalos}.</p>
+        <p className="ajuda">Intervalos e almoço também podem ser reservados.</p>
         {sel && (
           <p className="resumo-horario">
             Selecionado: {faixa(sel.a, sel.b)} ({quantidadeBlocos(sel.a, sel.b)}{' '}

@@ -1,4 +1,5 @@
 import { DIAS_CURTO, bloqueado, hoje, iso, nivel } from '../lib/datas.js'
+import { minutosDe } from '../lib/slots.js'
 
 const TEXTO_NIVEL = {
   baixo: 'poucas reservas',
@@ -27,7 +28,7 @@ export default function Calendario({ ano, mes, porDia, selecionado, onSelecionar
           if (!d) return <span key={`v${i}`} />
           const chave = iso(d)
           const ocupados = (porDia.get(chave) || []).reduce(
-            (s, r) => s + (r.slot_fim - r.slot_inicio + 1),
+            (s, r) => s + minutosDe(r.slot_inicio, r.slot_fim),
             0,
           )
           const n = nivel(ocupados)

@@ -12,7 +12,7 @@ Site para estudantes pedirem reserva do **Mídia 1** ou do **Mídia 2**, com pai
 - Calendário do mês atual e do próximo. O dia muda de cor conforme a lotação: verde (poucas reservas), amarelo (algumas), vermelho (cheio).
 - Ao clicar num dia, aparece a lista do dia com horário e qual mídia está reservada.
 - O botão **+** abre o formulário: quem vai estar no espaço, qual mídia, dia, horário, matéria, professor(a) e observações (opcional).
-- Horários vão das 07:30 às 16:40, em 9 blocos de 50 min, sem os intervalos (09:10–09:30, 12:00–13:00 e 14:40–15:00). Dá para pedir um bloco ou vários seguidos. Horários já pedidos aparecem riscados e o banco recusa conflito mesmo se duas pessoas enviarem ao mesmo tempo.
+- Horários vão das 07:30 às 16:40: 9 aulas de 50 min e 3 intervalos (09:10–09:30, 12:00–13:00 e 14:40–15:00), todos reserváveis. Dá para pedir um bloco ou vários seguidos.
 - Em "Suas próximas reservas" a pessoa vê se o pedido está aguardando, confirmado ou recusado.
 
 **Administração**
@@ -109,7 +109,7 @@ As camadas 3 e 4 são a garantia de segurança. As outras são conforto de uso.
 
 | O que mudar | Onde |
 |---|---|
-| Grade de horários e intervalos | lista `BLOCOS` em `src/lib/slots.js` e o `check (... between 0 and 8)` em `schema.sql` |
+| Grade de horários e intervalos | lista `BLOCOS` em `src/lib/slots.js` e o `check (... between 0 and 11)` em `schema.sql` |
 | Limites das cores do calendário (30% / 70%) | função `nivel` em `src/lib/datas.js` |
 | Lista de matérias | `MATERIAS` em `src/components/ReservaForm.jsx` |
 | Cores e fontes | variáveis no topo de `src/styles.css` |

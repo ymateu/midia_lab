@@ -67,9 +67,9 @@ grant execute on function public.is_admin() to authenticated;
 
 -- ---------------------------------------------------------------------
 -- 3) Reservas
---    Horários: 9 blocos de 50 min entre 07:30 e 16:40, sem os intervalos
---    (09:10-09:30, 12:00-13:00 e 14:40-15:00).
---    slot 0 = 07:30-08:20 ... slot 8 = 15:50-16:40 (lista completa em src/lib/slots.js)
+--    Horários: 9 aulas de 50 min e 3 intervalos (09:10-09:30, 12:00-13:00 e
+--    14:40-15:00), de 07:30 a 16:40, todos reserváveis: 12 blocos (0 a 11).
+--    slot 0 = 07:30-08:20 ... slot 11 = 15:50-16:40 (lista em src/lib/slots.js)
 --    Uma reserva ocupa de slot_inicio até slot_fim (inclusive).
 -- ---------------------------------------------------------------------
 create table if not exists public.reservas (
@@ -78,8 +78,8 @@ create table if not exists public.reservas (
   solicitante_email text not null default lower(coalesce(auth.jwt() ->> 'email', '')),
   solicitante_nome  text not null default coalesce(auth.jwt() -> 'user_metadata' ->> 'full_name', ''),
   data              date not null,
-  slot_inicio       integer not null check (slot_inicio between 0 and 8),
-  slot_fim          integer not null check (slot_fim between 0 and 8),
+  slot_inicio       integer not null check (slot_inicio between 0 and 11),
+  slot_fim          integer not null check (slot_fim between 0 and 11),
   espaco            integer not null check (espaco in (1, 2)),
   pessoas           text not null check (char_length(btrim(pessoas)) between 1 and 500),
   materia           text not null check (char_length(btrim(materia)) between 1 and 80),
