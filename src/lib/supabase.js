@@ -9,12 +9,12 @@ export const DOMINIO = 'nave.org.br'
 export const emailValido = (email) =>
   typeof email === 'string' && email.toLowerCase().endsWith('@' + DOMINIO)
 
-// Login por código: não há redirecionamento, então a sessão nunca vem pela URL
+// Login por link: o Supabase volta ao site com a sessão na URL (fluxo implícito, funciona em qualquer navegador)
 export const supabase = createClient(url || 'http://localhost', key || 'sem-chave', {
   auth: {
     flowType: 'implicit',
     persistSession: true,
     autoRefreshToken: true,
-    detectSessionInUrl: false,
+    detectSessionInUrl: true,
   },
 })

@@ -13,9 +13,6 @@ function traduzir(error) {
   if (m.includes('database error') || m.includes('nave.org.br')) {
     return `Somente contas @${DOMINIO} podem entrar.`
   }
-  if (m.includes('expired') || m.includes('invalid')) {
-    return 'Código inválido ou expirado. Confira os números ou peça um novo código.'
-  }
   if (m.includes('error sending') || m.includes('smtp')) {
     return 'Não foi possível enviar o e-mail agora. Avise a administração.'
   }
@@ -24,10 +21,9 @@ function traduzir(error) {
 
 export default function Login() {
   const { erro: erroGlobal, setErro: setErroGlobal } = useAuth()
-  const [etapa, setEtapa] = useState('email') // 'email' | 'codigo'
+  const [enviado, setEnviado] = useState(false)
   const [nome, setNome] = useState('')
   const [email, setEmail] = useState('')
-  const [codigo, setCodigo] = useState('')
   const [carregando, setCarregando] = useState(false)
   const [erro, setErro] = useState(null)
   const [espera, setEspera] = useState(0)
@@ -44,7 +40,7 @@ export default function Login() {
     setErroGlobal(null)
   }
 
-  async function enviarCodigo(e) {
+  async function enviarLink(e) {
     e?.preventDefault()
     limpar()
     const limpo = email.trim().toLowerCase()
@@ -57,33 +53,18 @@ export default function Login() {
     setCarregando(true)
     const { error } = await supabase.auth.signInWithOtp({
       email: limpo,
-      options: { shouldCreateUser: true, data: { full_name: nome.trim() } },
+      options: {
+        shouldCreateUser: true,
+        data: { full_name: nome.trim() },
+        // volta para esta mesma página depois do clique no link
+        emailRedirectTo: window.location.origin + window.location.pathname,
+      },
     })
     setCarregando(false)
     if (error) return setErro(traduzir(error))
     setEmail(limpo)
-    setCodigo('')
     setEspera(ESPERA)
-    setEtapa('codigo')
-  }
-
-  async function confirmar(e) {
-    e.preventDefault()
-    limpar()
-    const token = codigo.replace(/\s/g, '')
-    if (!/^\d{6,10}$/.test(token)) return setErro('Digite o código numérico que chegou no e-mail.')
-    setCarregando(true)
-    const { error } = await supabase.auth.verifyOtp({ email, token, type: 'email' })
-    if (error) {
-      setCarregando(false)
-      return setErro(traduzir(error))
-    }
-    // Garante que o nome informado fique salvo (vale também para quem já tinha conta)
-    if (nome.trim()) {
-      await supabase.auth.updateUser({ data: { full_name: nome.trim() } })
-      await supabase.auth.refreshSession()
-    }
-    // A sessão é pega pelo AuthProvider e a tela troca sozinha
+    setEnviado(true)
   }
 
   return (
@@ -105,12 +86,12 @@ export default function Login() {
         </div>
 
         <div className="cartao login-cartao">
-          {etapa === 'email' ? (
-            <form onSubmit={enviarCodigo} className="login-form">
+          {!enviado ? (
+            <form onSubmit={enviarLink} className="login-form">
               <h2>Entrar</h2>
               <p>
-                Digite seu nome e seu e-mail da escola. Enviamos um código para confirmar que a
-                conta é sua.
+                Digite seu nome e seu e-mail da escola. Enviamos um link de acesso para confirmar
+                que a conta é sua.
               </p>
 
               <label htmlFor="nome">Nome completo</label>
@@ -143,30 +124,20 @@ export default function Login() {
               )}
 
               <button type="submit" className="btn btn-escuro btn-grande" disabled={carregando}>
-                {carregando ? 'Enviando…' : 'Enviar código'}
+                {carregando ? 'Enviando…' : 'Enviar link de acesso'}
               </button>
               <small className="nota">Somente contas @{DOMINIO}.</small>
             </form>
           ) : (
-            <form onSubmit={confirmar} className="login-form">
-              <h2>Digite o código</h2>
+            <div className="login-form">
+              <h2>Confira seu e-mail</h2>
               <p>
-                Enviamos um código para <strong>{email}</strong>. Olhe também a caixa de spam.
+                Enviamos um link para <strong>{email}</strong>. Abra o e-mail e clique em
+                “Confirmar” para entrar. Olhe também a caixa de spam.
               </p>
-
-              <label htmlFor="codigo">Código</label>
-              <input
-                id="codigo"
-                className="campo-codigo"
-                type="text"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                maxLength={12}
-                value={codigo}
-                onChange={(e) => setCodigo(e.target.value)}
-                autoFocus
-                required
-              />
+              <p className="nota-link">
+                O link vale uma vez só. Abra no mesmo aparelho, de preferência no navegador.
+              </p>
 
               {mensagem && (
                 <div className="alerta" role="alert">
@@ -174,17 +145,13 @@ export default function Login() {
                 </div>
               )}
 
-              <button type="submit" className="btn btn-escuro btn-grande" disabled={carregando}>
-                {carregando ? 'Entrando…' : 'Entrar'}
-              </button>
-
               <div className="login-links">
                 <button
                   type="button"
                   className="link"
                   onClick={() => {
                     limpar()
-                    setEtapa('email')
+                    setEnviado(false)
                   }}
                 >
                   Trocar e-mail
@@ -193,12 +160,12 @@ export default function Login() {
                   type="button"
                   className="link"
                   disabled={espera > 0 || carregando}
-                  onClick={enviarCodigo}
+                  onClick={enviarLink}
                 >
-                  {espera > 0 ? `Reenviar em ${espera}s` : 'Reenviar código'}
+                  {espera > 0 ? `Reenviar em ${espera}s` : 'Reenviar link'}
                 </button>
               </div>
-            </form>
+            </div>
           )}
         </div>
       </div>
