@@ -11,8 +11,7 @@ export default function Header() {
         <Link to="/" className="marca" aria-label="Mídia Reservas, início">
           <Logo />
           <span>
-            <strong>Mídia</strong>
-            <small>Reservas</small>
+            <strong>Mídia Lab</strong>
           </span>
         </Link>
 

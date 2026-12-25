@@ -106,7 +106,7 @@ export default function Login() {
           <span className="pill">
             <i /> Central de Reservas
           </span>
-          <h1>Reserve o Mídia Lab</h1>
+          <h1>Reservas do Mídia Lab</h1>
         </div>
 
         <div className="cartao login-cartao">
