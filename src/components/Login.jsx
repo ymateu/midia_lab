@@ -9,7 +9,7 @@ function traduzir(error) {
   const m = (error?.message || '').toLowerCase()
   if (m.includes('invalid login credentials')) return 'E-mail ou senha incorretos.'
   if (m.includes('email not confirmed')) {
-    return 'Esse e-mail ainda não foi confirmado. Use “Primeiro acesso” para receber o link.'
+    return 'Esse e-mail ainda não foi confirmado. Use “Criar Conta” para receber o link.'
   }
   if (error?.status === 429 || m.includes('rate limit') || m.includes('security purposes')) {
     return 'Muitas tentativas. Espere um minuto e tente de novo.'
@@ -100,15 +100,13 @@ export default function Login() {
           <span className="marca marca-grande">
             <Logo tamanho={44} />
             <span>
-              <strong>Mídia</strong>
-              <small>Reservas</small>
+              <strong>Mídia Lab</strong>
             </span>
           </span>
           <span className="pill">
             <i /> Central de Reservas
           </span>
-          <h1>Reserve o Mídia 1 ou 2</h1>
-          <p>De forma rápida, simples e organizada.</p>
+          <h1>Reserve o Mídia Lab</h1>
         </div>
 
         <div className="cartao login-cartao">
@@ -121,9 +119,6 @@ export default function Login() {
                   ? 'Clique nele para criar uma nova senha.'
                   : 'Clique nele para confirmar seu e-mail e criar sua senha.'}{' '}
                 Olhe também a caixa de spam.
-              </p>
-              <p className="nota-link">
-                O link vale uma vez só e funciona em qualquer navegador.
               </p>
 
               {mensagem && (
@@ -166,16 +161,16 @@ export default function Login() {
                     className={modo === 'primeiro' ? 'ativa' : ''}
                     onClick={() => trocarModo('primeiro')}
                   >
-                    Primeiro acesso
+                    Criar Conta
                   </button>
                 </div>
               )}
 
               {modo === 'entrar' && (
                 <form onSubmit={entrar} className="login-form">
-                  <p>Entre com seu e-mail da escola e a senha que você criou.</p>
+                  <p>Entre com seu e-mail Nave e a senha que você criou.</p>
 
-                  <label htmlFor="email">E-mail institucional</label>
+                  <label htmlFor="email">E-mail Nave</label>
                   <input
                     id="email"
                     type="email"
@@ -217,8 +212,7 @@ export default function Login() {
               {modo === 'primeiro' && (
                 <form onSubmit={enviarLink} className="login-form">
                   <p>
-                    Digite seu nome e seu e-mail da escola. Enviamos um link para confirmar que a
-                    conta é sua. Depois você cria uma senha para os próximos acessos.
+                    Digite seu nome e seu e-mail Nave. Enviamos um link de confirmação
                   </p>
 
                   <label htmlFor="nome">Nome completo</label>

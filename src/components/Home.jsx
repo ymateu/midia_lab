@@ -56,11 +56,7 @@ export default function Home() {
     <>
       <section className="hero">
         <div className="hero-texto">
-          <span className="pill">
-            <i /> Central de Reservas
-          </span>
-          <h1>Reserve o Mídia 1 ou 2</h1>
-          <p>De forma rápida, simples e organizada.</p>
+          <h1>Reservas Mídia Lab</h1>
           <Link className="btn btn-escuro btn-grande" to="/reservar">
             Nova reserva
           </Link>

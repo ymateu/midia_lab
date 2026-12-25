@@ -45,8 +45,7 @@ export default function DefinirSenha() {
           <span className="marca marca-grande">
             <Logo tamanho={44} />
             <span>
-              <strong>Mídia</strong>
-              <small>Reservas</small>
+              <strong>Mídia Lab</strong>
             </span>
           </span>
           <h1>{recuperando ? 'Nova senha' : 'Crie sua senha'}</h1>
